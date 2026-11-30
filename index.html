@@ -1,0 +1,25 @@
+<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Grade Calculator</title>
+<style>
+body{margin:0;background:#f3f6fc;color:#17233b;font-family:Arial}header{background:#2949b7;color:white;padding:25px}main{max-width:900px;margin:20px auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:white;border-radius:15px;padding:20px;box-shadow:0 4px 20px #0001}label{display:block;margin:12px 0 6px;font-weight:bold}input,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccd5e5;border-radius:8px;font-size:16px}textarea{min-height:100px}button{margin-top:12px;padding:12px 16px;border:0;border-radius:8px;background:#3157d5;color:white;font-weight:bold}button:disabled{opacity:.6}.result{background:#eef3ff;padding:15px;border-radius:10px;margin-top:12px}.big{font-size:32px;color:#3157d5;font-weight:bold}.muted{font-size:13px;color:#64748b;line-height:1.5}.answer{white-space:pre-wrap;background:#f6f8fc;padding:12px;border-radius:9px;margin-top:12px;min-height:50px}@media(max-width:700px){main{grid-template-columns:1fr}}
+</style></head><body><header><h1>🎓 Student Grade Calculator</h1><p>Студенттің АБ1, АБ2 және емтихан бағасын есептеу құралы</p></header>
+<main><section class="card"><h2>📊 Бағаны есептеу</h2>
+<label>АБ1 балы (0–100)</label><input id="ab1" type="number" min="0" max="100">
+<label>АБ2 балы (0–100)</label><input id="ab2" type="number" min="0" max="100">
+<label>Емтихан балы (0–100)</label><input id="exam" type="number" min="0" max="100">
+<p class="muted">Әдепкі үлестер: АБ1 — 30%, АБ2 — 30%, емтихан — 40%.</p>
+<button onclick="calculate()">Қорытынды бағаны есептеу</button><div id="result" class="result">Нәтиже осында шығады.</div>
+<label>Қалаған қорытынды балл</label><input id="target" type="number" min="0" max="100">
+<button onclick="needed()">Қажетті емтихан балын есептеу</button><div id="needResult" class="muted"></div>
+</section><section class="card"><h2>🤖 ЖИ-кеңесші (Gemini)</h2>
+<p class="muted">Оқу, пәндер және бағалау туралы сұрағыңызды жазыңыз. API кілті сайтта көрсетілмейді, Cloudflare серверінде құпия сақталады.</p>
+<label>Сұрағыңыз</label><textarea id="question" placeholder="Мысалы: Емтиханға қалай дайындалсам болады?"></textarea>
+<button id="ask" onclick="askAI()">ЖИ-ден сұрау</button><div id="status" class="muted"></div><div id="answer" class="answer">ЖИ жауабы осында көрсетіледі.</div>
+</section></main>
+<script>
+const g=id=>document.getElementById(id),n=id=>Number(g(id).value);
+function calculate(){let ids=['ab1','ab2','exam'];if(ids.some(id=>g(id).value===''||n(id)<0||n(id)>100)){g('result').textContent='Үш балды да 0–100 аралығында енгізіңіз.';return}
+let t=n('ab1')*.3+n('ab2')*.3+n('exam')*.4;let l=t>=95?'A':t>=90?'A−':t>=85?'B+':t>=80?'B':t>=75?'B−':t>=70?'C+':t>=65?'C':t>=60?'C−':t>=55?'D+':t>=50?'D':'F';g('result').innerHTML='<div class="big">'+t.toFixed(2)+'/100</div><b>'+l+'</b>'}
+function needed(){if(['ab1','ab2','target'].some(id=>g(id).value==='')){g('needResult').textContent='АБ1, АБ2 және мақсатты баллды енгізіңіз.';return}let x=(n('target')-(n('ab1')+n('ab2'))*.3)/.4;g('needResult').textContent=x<=0?'Мақсатқа жеттіңіз.':x>100?'Бұл мақсатқа жету мүмкін емес.':'Емтиханнан кемінде '+x.toFixed(2)+' балл қажет.'}
+async function askAI(){let q=g('question').value.trim();if(!q){g('status').textContent='Сұрақ жазыңыз.';return}g('ask').disabled=true;g('status').textContent='Gemini жауап дайындап жатыр...';g('answer').textContent='';
+try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});let d=await r.json();if(!r.ok)throw Error(d.error||'Сұрау қатесі');g('answer').textContent=d.answer||'Жауап алынбады.';g('status').textContent='Дайын.'}catch(e){g('status').textContent='Қате: '+e.message;g('answer').textContent='Cloudflare-та GEMINI_API_KEY құпия кілтін және Functions deployment-ін тексеріңіз.'}finally{g('ask').disabled=false}}
+</script></body></html>
