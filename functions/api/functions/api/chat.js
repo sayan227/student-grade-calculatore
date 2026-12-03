@@ -1,29 +1,39 @@
-export async function onRequestPost({ request, env }) {
-  try {
-    if (!env.GEMINI_API_KEY) {
-      return Response.json({ error: "Cloudflare-та GEMINI_API_KEY Secret орнатылмаған." }, { status: 500 });
-    }
-    const body = await request.json();
-    const question = typeof body.question === "string" ? body.question.trim() : "";
-    if (!question) return Response.json({ error: "Сұрақ бос." }, { status: 400 });
-    if (question.length > 4000) return Response.json({ error: "Сұрақ 4000 таңбадан аспасын." }, { status: 400 });
+export async function onRequestPost(context) {
+    try {
+        const apiKey = context.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return Response.json({ error: "Cloudflare-де GEMINI_API_KEY Secret орнатылмаған." }, { status: 500 });
+        }
 
-    const input = "Сен Қазақстан студенттеріне арналған оқу кеңесшісісің. Қазақ тілінде қарапайым, нақты жауап бер. Бағалау ережесі оқу орнына қарай өзгеретінін ескерт. Сұрақ: " + question;
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({ model: "gemini-3.8-flash", input, generation_config: { thinking_level: "low" } })
-    });
-    const data = await upstream.json();
-    if (!upstream.ok) return Response.json({ error: data.error?.message || "Gemini API қатесі." }, { status: upstream.status });
-    let answer = data.output_text || "";
-    if (!answer && Array.isArray(data.steps)) {
-      answer = data.steps.filter(s => s.type === "model_output").flatMap(s => s.content || [])
-        .filter(p => p.type === "text").map(p => p.text || "").join("\\n");
+        const body = await context.request.json();
+        const question = typeof body.question === "string" ? body.question.trim() : "";
+        
+        if (!question) {
+            return Response.json({ error: "Сұрақ бос." }, { status: 400 });
+        }
+
+        // Gemini-1.5-flash моделіне сұраныс жіберу
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+
+        const upstream = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: "Сен студенттерге арналған көмекшісің. Қысқа әрі нақты жауап бер: " + question }] }]
+            })
+        });
+
+        const data = await upstream.json();
+
+        if (!upstream.ok) {
+            return Response.json({ error: data.error?.message || "Gemini қате қайтарды." }, { status: 500 });
+        }
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Жауап алынбады.";
+
+        return Response.json({ reply });
+
+    } catch (e) {
+        return Response.json({ error: "Сервер қатесі: " + e.message }, { status: 500 });
     }
-    if (!answer) return Response.json({ error: "Gemini жауап қайтармады." }, { status: 502 });
-    return Response.json({ answer });
-  } catch (e) {
-    return Response.json({ error: "Сервер қатесі: " + (e.message || "белгісіз") }, { status: 500 });
-  }
 }
