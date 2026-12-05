@@ -1,115 +1,352 @@
-let admission;
-    let finalStatus;
+<!DOCTYPE html>
+<html lang="kk">
 
-    if (rating < PASS) {
-        admission = "❌ Емтиханға жіберілмеді";
-    } else {
-        admission = "✅ Емтиханға жіберілді";
-    }
+<head>
 
-    if (rating < PASS) {
-        finalStatus = "Қорытынды баға есептелмейді: рейтинг жеткіліксіз.";
-    } else if (finalGrade >= PASS) {
-        finalStatus = "✅ Пәннен өтті!";
-    } else {
-        finalStatus = "❌ Өту балын жинай алмады.";
-    }
+<meta charset="UTF-8">
 
-    result.innerText =
-        "AB1: " + ab1 +
-        "\nAB2: " + ab2 +
-        "\nРейтинг: " + rating.toFixed(2) +
-        "\nЕмтихан: " + exam +
-        "\nҚорытынды баға: " + finalGrade.toFixed(2) +
-        "\n\n" + admission +
-        "\n" + finalStatus;
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SmartCalc AI</title>
+
+<style>
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: #f1f5f9;
+
+    margin: 0;
+
+    padding: 20px;
+
 }
 
-// Өту үшін қажетті емтихан балын есептеу
+.container {
+
+    max-width: 600px;
+
+    margin: auto;
+
+}
+
+.card {
+
+    background: white;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    border-radius: 14px;
+
+    box-shadow: 0 3px 12px #0001;
+
+}
+
+h1, h2 {
+
+    color: #1e40af;
+
+}
+
+input, textarea, button {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    margin: 7px 0;
+
+    border-radius: 8px;
+
+    border: 1px solid #cbd5e1;
+
+    font-size: 16px;
+
+}
+
+button {
+
+    background: #2563eb;
+
+    color: white;
+
+    border: none;
+
+    cursor: pointer;
+
+}
+
+button:hover {
+
+    background: #1d4ed8;
+
+}
+
+pre {
+
+    white-space: pre-wrap;
+
+    background: #eff6ff;
+
+    padding: 12px;
+
+    border-radius: 8px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎓 SmartCalc AI</h1>
+
+<p>Студенттің бағасын есептеу және ЖИ кеңесшісі</p>
+<div class="card">
+
+<h2>1. Қорытынды бағаны есептеу</h2>
+
+<input id="ab1" type="number" min="0" max="100" placeholder="AB1 (0–100)">
+
+<input id="ab2" type="number" min="0" max="100" placeholder="AB2 (0–100)">
+
+<input id="exam" type="number" min="0" max="100" placeholder="Емтихан (0–100)">
+
+<button onclick="calculate()">Есептеу</button>
+
+<pre id="result">Нәтиже осында шығады</pre>
+
+</div>
+<div class="card">
+
+<h2>2. Қажетті емтихан балын есептеу</h2>
+
+<input id="needAb1" type="number" min="0" max="100" placeholder="AB1">
+
+<input id="needAb2" type="number" min="0" max="100" placeholder="AB2">
+
+<input id="target" type="number" min="0" max="100" placeholder="Мақсатты қорытынды баға">
+
+<button onclick="calculateNeeded()">Қажетті балды есептеу</button>
+
+<pre id="neededResult">Нәтиже осында шығады</pre>
+
+</div>
+<div class="card">
+
+<h2>3. 🤖 Gemini ЖИ кеңесшісі</h2>
+
+<textarea id="question" rows="4" placeholder="Сұрағыңызды жазыңыз..."></textarea>
+
+<button onclick="askAI()">ЖИ-ден сұрау</button>
+
+<pre id="response">ЖИ жауабы осында шығады</pre>
+
+</div>
+
+</div>
+<script>
+
+const PASS = 50;
+
+function calculate() {
+
+    const a = document.getElementById("ab1").value.trim();
+
+    const b = document.getElementById("ab2").value.trim();
+
+    const e = document.getElementById("exam").value.trim();
+
+    const result = document.getElementById("result");
+
+    if (
+
+        a === "" ||
+
+        b === "" ||
+
+        e === "" ||
+
+        [a, b, e].some(value => Number(value) < 0 || Number(value) > 100)
+
+    ) {
+
+        result.innerText = "Бағаларды 0–100 аралығында енгізіңіз.";
+
+        return;
+
+    }
+
+    const rating = (Number(a) + Number(b)) / 2;
+
+    const finalGrade = rating * 0.6 + Number(e) * 0.4;
+
+    result.innerText =
+
+        "Рейтинг: " + rating.toFixed(2) +
+
+        "\nЕмтихан: " + Number(e).toFixed(2) +
+
+        "\nҚорытынды баға: " + finalGrade.toFixed(2) +
+
+        "\n" +
+
+        (
+
+            rating < PASS
+
+                ? "❌ Емтиханға жіберілмеді"
+
+                : finalGrade >= PASS
+
+                    ? "✅ Пәннен өтті!"
+
+                    : "❌ Өту балын жинай алмады."
+
+        );
+
+}
+
 function calculateNeeded() {
-    const ab1 = Number(document.getElementById("needAb1").value);
-    const ab2 = Number(document.getElementById("needAb2").value);
-    const target = Number(document.getElementById("target").value);
+
+    const a = document.getElementById("needAb1").value.trim();
+
+    const b = document.getElementById("needAb2").value.trim();
+
+    const t = document.getElementById("target").value.trim();
 
     const result = document.getElementById("neededResult");
 
     if (
-        document.getElementById("needAb1").value === "" ||
-        document.getElementById("needAb2").value === "" ||
-        document.getElementById("target").value === "" ||
-        ab1 < 0 || ab1 > 100 ||
-        ab2 < 0 || ab2 > 100 ||
-        target < 0 || target > 100
+
+        a === "" ||
+
+        b === "" ||
+
+        t === "" ||
+
+        [a, b, t].some(value => Number(value) < 0 || Number(value) > 100)
+
     ) {
-        result.innerText = "Барлық мәндерді 0–100 аралығында енгізіңіз.";
+
+        result.innerText = "Мәндерді 0–100 аралығында енгізіңіз.";
+
         return;
+
     }
 
-    const rating = (ab1 + ab2) / 2;
+    const rating = (Number(a) + Number(b)) / 2;
 
     if (rating < PASS) {
-        result.innerText =
-            "❌ Рейтинг: " + rating.toFixed(2) +
-            "\nЕмтиханға өту үшін рейтинг кемінде 50 болуы керек.";
+
+        result.innerText = "Рейтинг 50-ден төмен. Емтиханға жіберілмейсіз.";
+
         return;
+
     }
 
-    const needed = (target - rating * 0.6) / 0.4;
-    const minimumExam = (PASS - rating * 0.6) / 0.4;
+    const minimum = Math.max(
 
-    if (minimumExam > 100) {
-        result.innerText = "Өту балын жинау мүмкін емес.";
-        return;
-    }
+        0,
 
-    let message = "Рейтинг: " + rating.toFixed(2) +
-        "\nЕмтиханға жіберілді ✅" +
-        "\nПәннен өту үшін емтиханнан кемінде " +
-        Math.max(0, Math.ceil(minimumExam)) + " балл керек.";
+        Math.ceil((PASS - rating * 0.6) / 0.4)
 
-    if (needed <= 0) {
-        message += "\nҚажетті қорытынды балл жиналған.";
-    } else if (needed > 100) {
-        message += "\nКөрсетілген мақсатқа жету мүмкін емес.";
+    );
+
+    const needed = Math.ceil(
+
+        (Number(t) - rating * 0.6) / 0.4
+
+    );
+
+    let message =
+
+        "Рейтинг: " + rating.toFixed(2) +
+
+        "\nПәннен өту үшін емтиханнан кемінде " + minimum + " балл керек.";
+
+    if (needed > 100) {
+
+        message += "\nМақсатқа жету мүмкін емес.";
+
+    } else if (needed <= 0) {
+
+        message += "\nБұл мақсатқа рейтингтің өзі жеткілікті.";
+
     } else {
-        message += "\nМақсатты қорытынды бағаға жету үшін емтиханнан " +
-            Math.ceil(needed) + " балл керек.";
+
+        message += "\nМақсатқа жету үшін " + needed + " балл керек.";
+
     }
 
     result.innerText = message;
+
 }
 
-// Gemini ЖИ көмекшісі
 async function askAI() {
+
     const question = document.getElementById("question").value.trim();
-    const responseDiv = document.getElementById("response");
+
+    const output = document.getElementById("response");
 
     if (!question) {
-        responseDiv.innerText = "Сұрақ енгізіңіз.";
+
+        output.innerText = "Сұрақ енгізіңіз.";
+
         return;
+
     }
 
-    responseDiv.innerText = "ЖИ жауап дайындауда...";
+    output.innerText = "ЖИ жауап дайындауда...";
 
     try {
+
         const res = await fetch("/api/chat", {
+
             method: "POST",
+
             headers: {
+
                 "Content-Type": "application/json"
+
             },
+
             body: JSON.stringify({ question })
+
         });
 
         const data = await res.json();
 
         if (!res.ok) {
-            throw new Error(data.error || "Белгісіз қате");
+
+            throw new Error(data.error || "Сервер қатесі");
+
         }
 
-        responseDiv.innerText = data.answer || "Жауап алынбады.";
+        output.innerText =
+
+            data.answer ||
+
+            data.reply ||
+
+            "Жауап алынбады.";
 
     } catch (error) {
-        responseDiv.innerText = "Қате: " + error.message;
+
+        output.innerText = "Қате: " + error.message;
+
     }
+
 }
+
 </script>
+</body>
+</html>
