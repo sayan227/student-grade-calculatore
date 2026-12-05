@@ -1,102 +1,240 @@
 <!DOCTYPE html>
 <html lang="kk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Grade Calculator & AI Assistant</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; }
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        h2 { font-size: 20px; margin-top: 0; color: #1a73e8; }
-        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; }
-        input, textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-        button { background: #1a73e8; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; font-weight: bold; }
-        button:hover { background: #1557b0; }
-        #response, #calc-result { margin-top: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; font-size: 14px; white-space: pre-wrap; border-left: 4px solid #1a73e8; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCalc AI</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    color: #1e293b;
+}
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+header {
+    text-align: center;
+    padding: 20px;
+}
+header h1 {
+    color: #2563eb;
+    font-size: 30px;
+}
+header p {
+    color: #64748b;
+}
+.card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+h2 {
+    color: #1d4ed8;
+    font-size: 21px;
+}
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 16px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:hover {
+    background: #1d4ed8;
+}
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #eff6ff;
+    padding: 14px;
+    border-radius: 9px;
+    line-height: 1.6;
+    min-height: 35px;
+}
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 15px;
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <!-- Бөлім 1: Баға калькуляторы -->
-        <div class="card">
-            <h2>📊 Студенттің баға калькуляторы</h2>
-            
-            <label for="rating-score">Рейтинг балы (50 баллдық жүйе):</label>
-            <input type="number" id="rating-score" placeholder="Мысалы: 35" max="50" min="0">
-            
-            <label for="target-score">Қажетті қорытынды ұпай (100 баллдық):</label>
-            <input type="number" id="target-score" placeholder="Мысалы: 75" max="100" min="0">
-            
-            <button onclick="calculateGrade()">Емтиханнан қанша алу керек екенін есептеу</button>
-            <div id="calc-result">Нәтиже осында шығады...</div>
-        </div>
-
-        <!-- Бөлім 2: ЖИ-кеңесші (Gemini) -->
-        <div class="card">
-            <h2>🤖 ЖИ-кеңесші (Gemini Flash)</h2>
-            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Оқу, пәндер және бағалау туралы сұрағыңызды жазыңыз.</p>
-            
-            <textarea id="prompt" rows="3" placeholder="Мысалы: Емтиханға қалай дайындалсам болады?"></textarea>
-            <button onclick="askAI()">ЖИ-ден сұрау</button>
-            <div id="response">Нәтиже осында шығады...</div>
-        </div>
-    </div>
-
-    <script>
-        function calculateGrade() {
-            const rating = parseFloat(document.getElementById('rating-score').value);
-            const target = parseFloat(document.getElementById('target-score').value);
-            const resultDiv = document.getElementById('calc-result');
-            
-            if (isNaN(rating) || isNaN(target)) {
-                resultDiv.textContent = "Барлық өрістерді толтырыңыз!";
-                return;
-            }
-            
-            // Әдетте рейтинг 50% (0.5), ал емтихан 50% (0.5) немесе басқа пайымда болады. 
-            // Егер емтихан қалған пайыжды жапса: 
-            // Мысалы, мақсат 75 балл, рейтинг 35 балл болса, емтиханнан 50 баллдық жүйеден қанша жинау керектігін есептейміз.
-            
-            const neededTotal = target - rating;
-            
-            if (neededTotal <= 0) {
-                resultDiv.textContent = `Құттықтаймыз! Қажетті балл (рейтингтің өзімен-ақ) жиналып қойды.`;
-            } else {
-                resultDiv.textContent = `Мақсатқа жету үшін емтиханнан кем дегенде ${neededTotal} балл жинау қажет.`;
-            }
+<div class="container">
+<header>
+    <h1>🎓 SmartCalc AI</h1>
+    <p>Студенттерге арналған ақылды баға калькуляторы</p>
+</header>
+<!-- 1. БАҒА КАЛЬКУЛЯТОРЫ -->
+<div class="card">
+    <h2>📊 1. Қорытынды бағаны есептеу</h2>
+    <label>AB1 бағасы:</label>
+    <input id="ab1" type="number" min="0" max="100" placeholder="AB1 енгізіңіз">
+    <label>AB2 бағасы:</label>
+    <input id="ab2" type="number" min="0" max="100" placeholder="AB2 енгізіңіз">
+    <label>Емтихан бағасы:</label>
+    <input id="exam" type="number" min="0" max="100" placeholder="Емтихан бағасын енгізіңіз">
+    <button onclick="calculate()">Бағаны есептеу</button>
+    <pre id="result">Нәтиже осында көрсетіледі.</pre>
+</div>
+<!-- 2. ӨТУ БАЛЫН ЕСЕПТЕУ -->
+<div class="card">
+    <h2>🎯 2. Қажетті емтихан балын есептеу</h2>
+    <label>AB1 бағасы:</label>
+    <input id="needAb1" type="number" min="0" max="100" placeholder="AB1 енгізіңіз">
+    <label>AB2 бағасы:</label>
+    <input id="needAb2" type="number" min="0" max="100" placeholder="AB2 енгізіңіз">
+    <label>Қалаған қорытынды баға:</label>
+    <input id="target" type="number" min="0" max="100" placeholder="Мысалы: 70">
+    <button onclick="calculateNeeded()">Қажетті балды есептеу</button>
+    <pre id="neededResult">Нәтиже осында көрсетіледі.</pre>
+</div>
+<!-- 3. GEMINI ЖИ КӨМЕКШІСІ -->
+<div class="card">
+    <h2>🤖 3. Gemini ЖИ көмекшісі</h2>
+    <p>Оқу, сабақ, математика немесе басқа сұрақтарыңызды қойыңыз.</p>
+    <textarea id="question" rows="4" placeholder="Сұрағыңызды осында жазыңыз..."></textarea>
+    <button id="aiButton" onclick="askAI()">ЖИ-ден сұрау</button>
+    <pre id="response">ЖИ жауабы осында көрсетіледі.</pre>
+</div>
+<footer>
+    SmartCalc AI © 2026
+</footer>
+</div>
+<script>
+const PASS = 50;
+// 1. ҚОРЫТЫНДЫ БАҒА
+function calculate() {
+    const a = document.getElementById("ab1").value;
+    const b = document.getElementById("ab2").value;
+    const e = document.getElementById("exam").value;
+    const result = document.getElementById("result");
+    if (a === "" || b === "" || e === "") {
+        result.innerText = "Барлық бағаларды енгізіңіз.";
+        return;
+    }
+    if ([a,b,e].some(x => Number(x)<0 || Number(x)>100)) {
+        result.innerText = "Бағалар 0–100 аралығында болуы керек.";
+        return;
+    }
+    const ab1 = Number(a);
+    const ab2 = Number(b);
+    const exam = Number(e);
+    const rating = (ab1 + ab2) / 2;
+    const finalGrade = rating * 0.6 + exam * 0.4;
+    let admission = rating >= PASS
+        ? "✅ Емтиханға жіберілді"
+        : "❌ Емтиханға жіберілмеді";
+    let status;
+    if (rating < PASS) {
+        status = "Қорытынды баға есептелмейді: рейтинг жеткіліксіз.";
+    } else if (finalGrade >= PASS) {
+        status = "✅ Пәннен өтті!";
+    } else {
+        status = "❌ Өту балын жинай алмады.";
+    }
+    result.innerText =
+        "AB1: " + ab1 +
+        "\nAB2: " + ab2 +
+        "\nРейтинг: " + rating.toFixed(2) +
+        "\nЕмтихан: " + exam +
+        "\nҚорытынды баға: " + finalGrade.toFixed(2) +
+        "\n\n" + admission +
+        "\n" + status;
+}
+// 2. ҚАЖЕТТІ ЕМТИХАН БАЛЫ
+function calculateNeeded() {
+    const a = document.getElementById("needAb1").value;
+    const b = document.getElementById("needAb2").value;
+    const t = document.getElementById("target").value;
+    const result = document.getElementById("neededResult");
+    if (a === "" || b === "" || t === "") {
+        result.innerText = "Барлық мәндерді енгізіңіз.";
+        return;
+    }
+    if ([a,b,t].some(x => Number(x)<0 || Number(x)>100)) {
+        result.innerText = "Мәндер 0–100 аралығында болуы керек.";
+        return;
+    }
+    const rating = (Number(a) + Number(b)) / 2;
+    
+    if (rating < PASS) {
+        result.innerText =
+            "Рейтинг: " + rating.toFixed(2) +
+            "\n❌ Емтиханға жіберілмейсіз. Рейтинг кемінде 50 болуы керек.";
+        return;
+    }
+    const target = Number(t);
+    const minimumExam = Math.ceil((PASS - rating * 0.6) / 0.4);
+    const needed = Math.ceil((target - rating * 0.6) / 0.4);
+    let message =
+        "Рейтинг: " + rating.toFixed(2) +
+        "\n✅ Емтиханға жіберілдіңіз." +
+        "\nПәннен өту үшін емтиханнан кемінде " +
+        Math.max(0, minimumExam) + " балл керек.";
+    if (needed > 100) {
+        message += "\nҚалаған бағаға жету мүмкін емес.";
+    } else if (needed <= 0) {
+        message += "\nҚалаған қорытынды бағаға рейтингтің өзі жеткілікті.";
+    } else {
+        message += "\nҚалаған бағаға жету үшін емтиханнан " +
+            needed + " балл керек.";
+    }
+    result.innerText = message;
+}
+// 3. GEMINI ЖИ КӨМЕКШІСІ
+async function askAI() {
+    const question = document.getElementById("question").value.trim();
+    const output = document.getElementById("response");
+    const button = document.getElementById("aiButton");
+    if (!question) {
+        output.innerText = "Алдымен сұрақ енгізіңіз.";
+        return;
+    }
+    button.disabled = true;
+    button.innerText = "Жауап дайындалуда...";
+    output.innerText = "🤖 Gemini ЖИ жауап дайындауда...";
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.error || "Сервер қатесі");
         }
-
-        async function askAI() {
-            const promptText = document.getElementById('prompt').value;
-            const responseDiv = document.getElementById('response');
-            
-            if (!promptText.trim()) {
-                responseDiv.textContent = "Сұрағыңызды жазыңыз!";
-                return;
-            }
-
-            responseDiv.textContent = "Жауап алынуда...";
-
-            try {
-                const res = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: promptText })
-                });
-                
-                const data = await res.json();
-                if (data.reply) {
-                    responseDiv.textContent = data.reply;
-                } else if (data.error) {
-                    responseDiv.textContent = "Қате: " + data.error;
-                } else {
-                    responseDiv.textContent = "Жауап алынды.";
-                }
-            } catch (err) {
-                responseDiv.textContent = "Қате орын алды: " + err.message;
-            }
-        }
-    </script>
+        output.innerText = data.answer || data.reply || "Жауап алынбады.";
+    } catch (error) {
+        output.innerText = "Қате: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.innerText = "ЖИ-ден сұрау";
+    }
+}
+</script>
 </body>
 </html>
