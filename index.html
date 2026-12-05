@@ -1,58 +1,141 @@
-<!DOCTYPE html>
-<html lang="kk">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Grade Calculator & AI</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; background: #f4f7f6; color: #333; }
-        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        textarea { width: 100%; height: 100px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-top: 10px; resize: vertical; }
-        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px; font-weight: bold; }
-        button:hover { background: #0056b3; }
-        #response { margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 5px; white-space: pre-wrap; }
-    </style>
-</head>
-<body>
+<script>
+const PASS = 50;
 
-    <div class="card">
-        <h2>🤖 ЖИ-кеңесші (Gemini Flash)</h2>
-        <p>Оқу, пәндер және бағалау туралы сұрағыңызды жазыңыз.</p>
-        <textarea id="question" placeholder="Мысалы: Емтиханға қалай дайындалсам болады?"></textarea>
-        <br>
-        <button onclick="askAI()">ЖИ-ден сұрау</button>
-        <div id="response">Нәтиже осында шығады...</div>
-    </div>
+// Негізгі бағаны есептеу
+function calculate() {
+    const ab1 = Number(document.getElementById("ab1").value);
+    const ab2 = Number(document.getElementById("ab2").value);
+    const exam = Number(document.getElementById("exam").value);
 
-    <script>
-        async function askAI() {
-            const question = document.getElementById('question').value;
-            const responseDiv = document.getElementById('response');
-            
-            if (!question.trim()) {
-                responseDiv.innerText = "Сұрақ бос болмауы тиіс.";
-                return;
-            }
+    const result = document.getElementById("result");
 
-            responseDiv.innerText = "ЖИ ойлануда...";
+    if (
+        document.getElementById("ab1").value === "" ||
+        document.getElementById("ab2").value === "" ||
+        document.getElementById("exam").value === "" ||
+        ab1 < 0 || ab1 > 100 ||
+        ab2 < 0 || ab2 > 100 ||
+        exam < 0 || exam > 100
+    ) {
+        result.innerText = "Барлық бағаларды 0–100 аралығында енгізіңіз.";
+        return;
+    }
 
-            try {
-                const res = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question })
-                });
+    const rating = (ab1 + ab2) / 2;
+    const finalGrade = rating * 0.6 + exam * 0.4;
 
-                const data = await res.json();
-                if (res.ok) {
-                    responseDiv.innerText = data.reply;
-                } else {
-                    responseDiv.innerText = "Қате: " + (data.error || "Белгісіз қате");
-                }
-            } catch (err) {
-                responseDiv.innerText = "Сервер қатесі: " + err.message;
-            }
+    let admission;
+    let finalStatus;
+
+    if (rating < PASS) {
+        admission = "❌ Емтиханға жіберілмеді";
+    } else {
+        admission = "✅ Емтиханға жіберілді";
+    }
+
+    if (rating < PASS) {
+        finalStatus = "Қорытынды баға есептелмейді: рейтинг жеткіліксіз.";
+    } else if (finalGrade >= PASS) {
+        finalStatus = "✅ Пәннен өтті!";
+    } else {
+        finalStatus = "❌ Өту балын жинай алмады.";
+    }
+
+    result.innerText =
+        "AB1: " + ab1 +
+        "\nAB2: " + ab2 +
+        "\nРейтинг: " + rating.toFixed(2) +
+        "\nЕмтихан: " + exam +
+        "\nҚорытынды баға: " + finalGrade.toFixed(2) +
+        "\n\n" + admission +
+        "\n" + finalStatus;
+}
+
+// Өту үшін қажетті емтихан балын есептеу
+function calculateNeeded() {
+    const ab1 = Number(document.getElementById("needAb1").value);
+    const ab2 = Number(document.getElementById("needAb2").value);
+    const target = Number(document.getElementById("target").value);
+
+    const result = document.getElementById("neededResult");
+
+    if (
+        document.getElementById("needAb1").value === "" ||
+        document.getElementById("needAb2").value === "" ||
+        document.getElementById("target").value === "" ||
+        ab1 < 0 || ab1 > 100 ||
+        ab2 < 0 || ab2 > 100 ||
+        target < 0 || target > 100
+    ) {
+        result.innerText = "Барлық мәндерді 0–100 аралығында енгізіңіз.";
+        return;
+    }
+
+    const rating = (ab1 + ab2) / 2;
+
+    if (rating < PASS) {
+        result.innerText =
+            "❌ Рейтинг: " + rating.toFixed(2) +
+            "\nЕмтиханға өту үшін рейтинг кемінде 50 болуы керек.";
+        return;
+    }
+
+    const needed = (target - rating * 0.6) / 0.4;
+    const minimumExam = (PASS - rating * 0.6) / 0.4;
+
+    if (minimumExam > 100) {
+        result.innerText = "Өту балын жинау мүмкін емес.";
+        return;
+    }
+
+    let message = "Рейтинг: " + rating.toFixed(2) +
+        "\nЕмтиханға жіберілді ✅" +
+        "\nПәннен өту үшін емтиханнан кемінде " +
+        Math.max(0, Math.ceil(minimumExam)) + " балл керек.";
+
+    if (needed <= 0) {
+        message += "\nҚажетті қорытынды балл жиналған.";
+    } else if (needed > 100) {
+        message += "\nКөрсетілген мақсатқа жету мүмкін емес.";
+    } else {
+        message += "\nМақсатты қорытынды бағаға жету үшін емтиханнан " +
+            Math.ceil(needed) + " балл керек.";
+    }
+
+    result.innerText = message;
+}
+
+// Gemini ЖИ көмекшісі
+async function askAI() {
+    const question = document.getElementById("question").value.trim();
+    const responseDiv = document.getElementById("response");
+
+    if (!question) {
+        responseDiv.innerText = "Сұрақ енгізіңіз.";
+        return;
+    }
+
+    responseDiv.innerText = "ЖИ жауап дайындауда...";
+
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.error || "Белгісіз қате");
         }
-    </script>
-</body>
-</html>
+
+        responseDiv.innerText = data.answer || "Жауап алынбады.";
+
+    } catch (error) {
+        responseDiv.innerText = "Қате: " + error.message;
+    }
+}
+</script>
