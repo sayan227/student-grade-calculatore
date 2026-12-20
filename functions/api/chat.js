@@ -1,61 +1,44 @@
-export async function onRequestPost(context) {
+export async function onRequestPost({ request, env }) {
     try {
-        const apiKey = context.env.OPENAI_API_KEY;
-
-        if (!apiKey) {
-            return Response.json(
-                { error: "OPENAI_API_KEY құпия кілті табылмады." },
-                { status: 500 }
-            );
+        if (!env.AI) {
+            return Response.json({
+                error: "Workers AI қосылмаған. Cloudflare Bindings бөлімін тексеріңіз."
+            }, { status: 500 });
         }
 
-        const body = await context.request.json();
-        const question = typeof body.question === "string"
-            ? body.question.trim()
-            : "";
+        const body = await request.json();
+        const question = body.question?.trim();
 
         if (!question) {
-            return Response.json(
-                { error: "Сұрақ бос." },
-                { status: 400 }
-            );
+            return Response.json({
+                error: "Сұрақ бос."
+            }, { status: 400 });
         }
 
-        const response = await fetch(
-            "https://api.openai.com/v1/responses",
+        const result = await env.AI.run(
+            "@cf/meta/llama-3.1-8b-instruct",
             {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${apiKey}`
-                },
-                body: JSON.stringify({
-                    model: "gpt-4.1-mini",
-                    instructions:
-                        "Сен Қазақстан студенттеріне арналған оқу көмекшісісің. Қазақ тілінде қарапайым, қысқа әрі нақты жауап бер. Қажетсіз ұзақ түсіндірме жазба.",
-                    input: question,
-                    max_output_tokens: 500
-                })
+                messages: [
+                    {
+                        role: "system",
+                        content: "Сен SmartCalc AI атты Қазақстан студенттеріне арналған оқу көмекшісісің. Қазақ тілінде қысқа, қарапайым және нақты жауап бер. Математика, ағылшын тілі және басқа пәндер бойынша көмектес."
+                    },
+                    {
+                        role: "user",
+                        content: question
+                    }
+                ],
+                max_tokens: 500
             }
         );
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            return Response.json(
-                { error: data.error?.message || "AI қатесі." },
-                { status: response.status }
-            );
-        }
-
         return Response.json({
-            reply: data.output_text || "Жауап алынбады."
+            reply: result.response || "Жауап алынбады."
         });
 
     } catch (error) {
-        return Response.json(
-            { error: "Сервер қатесі: " + error.message },
-            { status: 500 }
-        );
+        return Response.json({
+            error: "AI қатесі: " + error.message
+        }, { status: 500 });
     }
 }
