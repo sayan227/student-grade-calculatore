@@ -3,371 +3,365 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartCalc AI</title>
+<title>Student Assistant</title>
+
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
 body {
     margin: 0;
-    padding: 20px;
     font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
+    background: #f3f6fb;
+    color: #202b3c;
 }
-.container {
-    max-width: 650px;
-    margin: auto;
-}
+
 header {
-    text-align: center;
-    padding: 15px;
-}
-header h1 {
-    color: #2563eb;
-    font-size: 30px;
-    margin-bottom: 8px;
-}
-header p {
-    color: #64748b;
-}
-.card {
-    background: white;
-    padding: 22px;
-    margin-bottom: 22px;
-    border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-}
-h2 {
-    color: #1d4ed8;
-    font-size: 21px;
-    margin-top: 0;
-}
-label {
-    display: block;
-    margin-top: 12px;
-    font-weight: bold;
-}
-input, textarea {
-    width: 100%;
-    padding: 13px;
-    margin-top: 7px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    font-size: 16px;
-}
-button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 15px;
-    background: #2563eb;
+    background: #173b72;
     color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    background: white;
+}
+
+nav button {
     border: none;
+    padding: 11px 15px;
     border-radius: 9px;
-    font-size: 16px;
+    background: #e8eef8;
+    color: #173b72;
     font-weight: bold;
     cursor: pointer;
 }
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+
+nav button.active {
+    background: #173b72;
+    color: white;
 }
-.result-box {
-    display: none;
-    margin-top: 18px;
-    padding: 18px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 12px;
-    line-height: 1.8;
-}
-.result-title {
-    font-size: 19px;
-    font-weight: bold;
-    color: #1d4ed8;
-    margin-bottom: 10px;
-}
-.result-line {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid #dbeafe;
-    padding: 5px 0;
-}
-.final-grade {
-    margin-top: 14px;
-    padding: 12px;
-    background: white;
-    border-radius: 10px;
-    text-align: center;
-}
-.final-grade strong {
-    display: block;
-    font-size: 30px;
-    color: #2563eb;
-}
-.status {
-    margin-top: 12px;
-    padding: 10px;
-    border-radius: 9px;
-    font-weight: bold;
-    text-align: center;
-}
-.success {
-    background: #dcfce7;
-    color: #166534;
-}
-.error {
-    background: #fee2e2;
-    color: #991b1b;
-}
-.info {
-    background: #dbeafe;
-    color: #1e40af;
-}
-.ai-answer {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.7;
-    margin-top: 15px;
+
+main {
+    max-width: 850px;
+    margin: 25px auto;
     padding: 15px;
-    background: #eff6ff;
-    border-radius: 10px;
-    min-height: 40px;
 }
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 23px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 15px #0000000c;
+}
+
+h2 { color: #173b72; }
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccd5e2;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.action {
+    background: #1765c1;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.result {
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-weight: bold;
+    line-height: 1.7;
+}
+
+.green { background: #d9f7e5; color: #08783d; }
+.red { background: #ffe0e0; color: #b42318; }
+.yellow { background: #fff1c7; color: #8a5a00; }
+.gray { background: #e9edf2; color: #526071; }
+
+.answer {
+    background: #edf4ff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
 footer {
     text-align: center;
-    color: #64748b;
-    padding: 15px;
-    font-size: 13px;
+    color: #777;
+    padding: 20px;
 }
 </style>
 </head>
+
 <body>
-<div class="container">
+
 <header>
-    <h1>🎓 SmartCalc AI</h1>
-    <p>Студенттерге арналған ақылды баға калькуляторы</p>
+    <h1>🎓 Student Assistant</h1>
+    <p>Студенттерге арналған ақылды көмекші</p>
 </header>
-<!-- 1. ҚОРЫТЫНДЫ БАҒА -->
-<div class="card">
-<h2>📊 1. Қорытынды бағаны есептеу</h2>
-<label>AB1 бағасы</label>
-<input id="ab1" type="number" min="0" max="100" placeholder="AB1 енгізіңіз">
-<label>AB2 бағасы</label>
-<input id="ab2" type="number" min="0" max="100" placeholder="AB2 енгізіңіз">
-<label>Емтихан бағасы</label>
-<input id="exam" type="number" min="0" max="100" placeholder="Емтихан бағасын енгізіңіз">
-<button onclick="calculate()">Есептеу</button>
-<div id="result" class="result-box"></div>
-</div>
-<!-- 2. ӨТУ БАЛЫ -->
-<div class="card">
-<h2>🎯 2. Қажетті емтихан балын есептеу</h2>
-<label>AB1 бағасы</label>
-<input id="needAb1" type="number" min="0" max="100" placeholder="AB1 енгізіңіз">
-<label>AB2 бағасы</label>
-<input id="needAb2" type="number" min="0" max="100" placeholder="AB2 енгізіңіз">
-<label>Қалаған қорытынды баға</label>
-<input id="target" type="number" min="0" max="100" placeholder="Мысалы: 70">
-<button onclick="calculateNeeded()">Қажетті балды есептеу</button>
-<div id="neededResult" class="result-box"></div>
-</div>
-<!-- 3. GEMINI AI -->
-<div class="card">
-<h2>🤖 3. Gemini ЖИ көмекшісі</h2>
-<p>Сабақ, математика, оқу немесе басқа сұрақтарыңызды қойыңыз.</p>
-<textarea id="question" rows="4" placeholder="Сұрағыңызды жазыңыз..."></textarea>
-<button id="aiButton" onclick="askAI()">ЖИ-ден сұрау</button>
-<div id="response" class="ai-answer">
-ЖИ жауабы осында көрсетіледі.
-</div>
-</div>
+
+<nav>
+    <button class="active" onclick="showPage('home', this)">Басты бет</button>
+    <button onclick="showPage('calculator', this)">Калькулятор</button>
+    <button onclick="showPage('ai', this)">AI көмекші</button>
+    <button onclick="showPage('guide', this)">Нұсқаулық</button>
+    <button onclick="showPage('about', this)">Жоба туралы</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+    <div class="card">
+        <h2>Қош келдіңіз!</h2>
+        <p>Student Assistant — студенттердің оқу процесін жеңілдетуге арналған веб-сайт.</p>
+        <p>Бұл сайт арқылы семестрлік бағаны есептеп, AI көмекшіден сұрақтарға жауап алуға болады.</p>
+        <button class="action" onclick="showPage('calculator', document.querySelectorAll('nav button')[1])">
+            Калькуляторды ашу
+        </button>
+    </div>
+</section>
+
+<section id="calculator" class="page">
+    <div class="card">
+        <h2>📊 Студент бағасын есептеу</h2>
+
+        <label>АБ1 бағасы:</label>
+        <input type="number" id="ab1" min="0" max="100" placeholder="0–100">
+
+        <label>АБ2 бағасы:</label>
+        <input type="number" id="ab2" min="0" max="100" placeholder="0–100">
+
+        <label>Емтихан бағасы:</label>
+        <input type="number" id="exam" min="0" max="100" placeholder="0–100">
+
+        <button class="action" onclick="calculate()">Есептеу</button>
+        <button class="action" onclick="calculateNeeded()">Қажетті емтихан балын есептеу</button>
+
+        <div id="calcResult" class="result gray">
+            Нәтиже әлі есептелген жоқ.
+        </div>
+    </div>
+</section>
+
+<section id="ai" class="page">
+    <div class="card">
+        <h2>🤖 AI көмекші</h2>
+        <p>Сабақ, математика, оқу немесе басқа сұрақтарыңызды қойыңыз.</p>
+
+        <textarea id="question" placeholder="Сұрағыңызды жазыңыз..."></textarea>
+
+        <button class="action" onclick="askAI()">Сұрақ жіберу</button>
+
+        <div id="aiAnswer" class="answer">
+            AI жауабы осында көрсетіледі.
+        </div>
+    </div>
+</section>
+
+<section id="guide" class="page">
+    <div class="card">
+        <h2>📖 Нұсқаулық</h2>
+        <h3>Бағаны қалай есептеу керек?</h3>
+        <p>1. Калькулятор бөліміне өтіңіз.</p>
+        <p>2. АБ1, АБ2 және емтихан бағаларын енгізіңіз.</p>
+        <p>3. «Есептеу» батырмасын басыңыз.</p>
+        <p>4. Нәтижеден рейтингіңіз бен қорытынды бағаңызды көресіз.</p>
+
+        <h3>AI көмекшіні қалай қолдануға болады?</h3>
+        <p>1. AI көмекші бөліміне өтіңіз.</p>
+        <p>2. Сұрағыңызды жазыңыз.</p>
+        <p>3. «Сұрақ жіберу» батырмасын басыңыз.</p>
+    </div>
+</section>
+
+<section id="about" class="page">
+    <div class="card">
+        <h2>ℹ️ Жоба туралы</h2>
+        <p><b>Жоба атауы:</b> Student Assistant</p>
+        <p><b>Мақсаты:</b> Студенттердің оқу процесін жеңілдету.</p>
+        <p><b>Мүмкіндіктері:</b></p>
+        <ul>
+            <li>Семестрлік бағаны есептеу;</li>
+            <li>Емтиханға қажетті балды анықтау;</li>
+            <li>AI көмекшіден жауап алу;</li>
+            <li>Оқу нұсқаулығын пайдалану.</li>
+        </ul>
+    </div>
+</section>
+
+</main>
+
 <footer>
-SmartCalc AI © 2026
+    Student Assistant © 2026
 </footer>
-</div>
+
 <script>
-const PASS = 50;
-// НӘТИЖЕНІ КӨРСЕТУ
-function showMessage(element, message, type = "info") {
-    element.style.display = "block";
-    element.innerHTML = `<div class="status ${type}">${message}</div>`;
+function showPage(pageId, button) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.getElementById(pageId).classList.add('active');
+
+    document.querySelectorAll('nav button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    if (button) button.classList.add('active');
 }
-// 1. ҚОРЫТЫНДЫ БАҒАНЫ ЕСЕПТЕУ
+
 function calculate() {
-    const a = document.getElementById("ab1").value;
-    const b = document.getElementById("ab2").value;
-    const e = document.getElementById("exam").value;
-    const result = document.getElementById("result");
-    if (a === "" || b === "" || e === "") {
-        showMessage(result, "Барлық бағаларды енгізіңіз!", "error");
+    const ab1 = Number(document.getElementById('ab1').value);
+    const ab2 = Number(document.getElementById('ab2').value);
+    const exam = Number(document.getElementById('exam').value);
+    const result = document.getElementById('calcResult');
+
+    if (
+        document.getElementById('ab1').value === '' ||
+        document.getElementById('ab2').value === '' ||
+        document.getElementById('exam').value === ''
+    ) {
+        result.className = 'result yellow';
+        result.innerHTML = '⚠️ Барлық бағаларды енгізіңіз.';
         return;
     }
-    if ([a, b, e].some(x => Number(x) < 0 || Number(x) > 100)) {
-        showMessage(result, "Бағалар 0–100 аралығында болуы керек.", "error");
+
+    if ([ab1, ab2, exam].some(x => x < 0 || x > 100)) {
+        result.className = 'result yellow';
+        result.innerHTML = '⚠️ Бағалар 0 мен 100 аралығында болуы керек.';
         return;
     }
-    const ab1 = Number(a);
-    const ab2 = Number(b);
-    const exam = Number(e);
+
     const rating = (ab1 + ab2) / 2;
     const finalGrade = rating * 0.6 + exam * 0.4;
-    const admission = rating >= PASS;
-    const passed = admission && finalGrade >= PASS;
-    let statusText = "";
-    if (!admission) {
-        statusText = `
-            <div class="status error">
-                ❌ Емтиханға жіберілмеді
-            </div>
-            <div class="status error">
-                Қорытынды баға есептелмейді: рейтинг жеткіліксіз.
-            </div>`;
-    } else if (passed) {
-        statusText = `
-            <div class="status success">
-                ✅ Емтиханға жіберілді
-            </div>
-            <div class="status success">
-                🎉 Пәннен өтті!
-            </div>`;
-    } else {
-        statusText = `
-            <div class="status success">
-                ✅ Емтиханға жіберілді
-            </div>
-            <div class="status error">
-                ❌ Өту балын жинай алмады.
-            </div>`;
-    }
-    result.style.display = "block";
+
+    let admission = rating >= 50
+        ? '✅ Емтиханға жіберілді'
+        : '❌ Емтиханға жіберілмеді';
+
+    let status = finalGrade >= 50
+        ? '✅ Пәннен өтті!'
+        : '❌ Пәннен өтпеді.';
+
+    result.className = finalGrade >= 50 ? 'result green' : 'result red';
+
+    if (rating < 50) result.className = 'result red';
+
     result.innerHTML = `
-        <div class="result-title">📊 ЕСЕПТЕУ НӘТИЖЕСІ</div>
-        <div class="result-line">
-            <span>AB1:</span>
-            <strong>${ab1}</strong>
-        </div>
-        <div class="result-line">
-            <span>AB2:</span>
-            <strong>${ab2}</strong>
-        </div>
-        <div class="result-line">
-            <span>Рейтинг:</span>
-            <strong>${rating.toFixed(2)}</strong>
-        </div>
-        <div class="result-line">
-            <span>Емтихан:</span>
-            <strong>${exam}</strong>
-        </div>
-        <div class="final-grade">
-            Қорытынды баға
-            <strong>${finalGrade.toFixed(2)}</strong>
-        </div>
-        ${statusText}
+        Рейтинг: ${rating.toFixed(2)}<br>
+        ${admission}<br>
+        Қорытынды баға: ${finalGrade.toFixed(2)}<br>
+        ${status}
     `;
 }
-// 2. ҚАЖЕТТІ ЕМТИХАН БАЛЫН ЕСЕПТЕУ
+
 function calculateNeeded() {
-    const a = document.getElementById("needAb1").value;
-    const b = document.getElementById("needAb2").value;
-    const t = document.getElementById("target").value;
-    const result = document.getElementById("neededResult");
-    if (a === "" || b === "" || t === "") {
-        showMessage(result, "Барлық мәндерді енгізіңіз!", "error");
+    const ab1 = Number(document.getElementById('ab1').value);
+    const ab2 = Number(document.getElementById('ab2').value);
+    const result = document.getElementById('calcResult');
+
+    if (
+        document.getElementById('ab1').value === '' ||
+        document.getElementById('ab2').value === ''
+    ) {
+        result.className = 'result yellow';
+        result.innerHTML = '⚠️ Алдымен АБ1 және АБ2 бағаларын енгізіңіз.';
         return;
     }
-    if ([a, b, t].some(x => Number(x) < 0 || Number(x) > 100)) {
-        showMessage(result, "Мәндер 0–100 аралығында болуы керек.", "error");
+
+    if ([ab1, ab2].some(x => x < 0 || x > 100)) {
+        result.className = 'result yellow';
+        result.innerHTML = '⚠️ Бағалар 0 мен 100 аралығында болуы керек.';
         return;
     }
-    const rating = (Number(a) + Number(b)) / 2;
-    const target = Number(t);
-    if (rating < PASS) {
-        result.style.display = "block";
-        result.innerHTML = `
-            <div class="result-title">🎯 ЕСЕПТЕУ НӘТИЖЕСІ</div>
-            <div class="result-line">
-                <span>Рейтинг:</span>
-                <strong>${rating.toFixed(2)}</strong>
-            </div>
-            <div class="status error">
-                ❌ Емтиханға жіберілмейсіз.
-                Рейтинг кемінде 50 болуы керек.
-            </div>`;
+
+    const rating = (ab1 + ab2) / 2;
+
+    if (rating < 50) {
+        result.className = 'result red';
+        result.innerHTML = '❌ Рейтинг 50-ден төмен. Емтиханға жіберілмеуіңіз мүмкін.';
         return;
     }
-    const minimumExam = Math.max(
-        0,
-        Math.ceil((PASS - rating * 0.6) / 0.4)
-    );
-    const needed = Math.ceil(
-        (target - rating * 0.6) / 0.4
-    );
-    let targetMessage;
-    if (needed > 100) {
-        targetMessage = "Қалаған бағаға жету мүмкін емес.";
-    } else if (needed <= 0) {
-        targetMessage = "Қалаған бағаға рейтингтің өзі жеткілікті.";
+
+    const needed = (50 - rating * 0.6) / 0.4;
+
+    if (needed <= 0) {
+        result.className = 'result green';
+        result.innerHTML = '✅ Қорытынды 50 балға жету үшін емтиханнан қосымша балл қажет емес.';
+    } else if (needed > 100) {
+        result.className = 'result red';
+        result.innerHTML = '❌ Емтиханнан 100 алсаңыз да, 50 балға жетпейді.';
     } else {
-        targetMessage = "Қалаған бағаға жету үшін емтиханнан " +
-            needed + " балл керек.";
+        result.className = 'result yellow';
+        result.innerHTML = `⚠️ Пәннен өту үшін емтиханнан кемінде ${needed.toFixed(2)} балл алу қажет.`;
     }
-    result.style.display = "block";
-    result.innerHTML = `
-        <div class="result-title">🎯 ЕСЕПТЕУ НӘТИЖЕСІ</div>
-        <div class="result-line">
-            <span>Рейтинг:</span>
-            <strong>${rating.toFixed(2)}</strong>
-        </div>
-        <div class="status success">
-            ✅ Емтиханға жіберілдіңіз
-        </div>
-        <div class="final-grade">
-            Пәннен өту үшін емтиханнан
-            <strong>${minimumExam}</strong>
-            балл қажет.
-        </div>
-        <div class="status info">
-            ${targetMessage}
-        </div>
-    `;
 }
-// 3. GEMINI ЖИ КӨМЕКШІСІ
+
 async function askAI() {
-    const question = document.getElementById("question").value.trim();
-    const output = document.getElementById("response");
-    const button = document.getElementById("aiButton");
+    const question = document.getElementById('question').value.trim();
+    const answer = document.getElementById('aiAnswer');
+
     if (!question) {
-        output.innerText = "Алдымен сұрақ енгізіңіз.";
+        answer.textContent = 'Сұрағыңызды жазыңыз.';
         return;
     }
-    button.disabled = true;
-    button.innerText = "Жауап дайындалуда...";
-    output.innerText = "🤖 Gemini ЖИ жауап дайындауда...";
+
+    answer.textContent = '⏳ AI жауап дайындап жатыр...';
+
     try {
-        const res = await fetch("/api/chat", {
-            method: "POST",
+        const response = await fetch('/api/chat', {
+            method: 'POST',
             headers: {
-                "Content-Type": "application/json"
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({ question })
         });
-        const data = await res.json();
-        if (!res.ok) {
-            throw new Error(data.error || "Сервер қатесі");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Сервер қатесі');
         }
-        output.innerText =
-            data.answer ||
-            data.reply ||
-            "Жауап алынбады.";
+
+        answer.textContent = data.reply || 'Жауап алынбады.';
+
     } catch (error) {
-        output.innerText = "Қате: " + error.message;
-    } finally {
-        button.disabled = false;
-        button.innerText = "ЖИ-ден сұрау";
+        answer.textContent = 'Қате: ' + error.message;
     }
 }
 </script>
+
 </body>
 </html>
