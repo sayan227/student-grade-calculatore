@@ -1,30 +1,30 @@
 export async function onRequestPost({ request, env }) {
     try {
-        // Workers AI байланысын тексеру
+        // AI байланысын тексеру
         if (!env.AI) {
             return Response.json({
-                error: "Workers AI қосылмаған. Cloudflare Bindings бөлімін тексеріңіз."
+                error: "AI қосылмаған. Cloudflare Bindings бөлімінен AI байланысын тексер."
             }, { status: 500 });
         }
 
-        // Сұрақты алу
+        // Сұрақты қабылдау
         const body = await request.json();
         const question = body.question?.trim();
 
         if (!question) {
             return Response.json({
-                error: "Сұрақ бос. Сұрағыңызды енгізіңіз."
+                error: "Сұрағыңды жаз."
             }, { status: 400 });
         }
 
-        // AI моделіне сұрақ жіберу
+        // Workers AI моделіне сұрау жіберу
         const result = await env.AI.run(
-            "@cf/meta/llama-3.1-8b-instruct",
+            "@cf/google/gemma-4-26b-a4b-it",
             {
                 messages: [
                     {
                         role: "system",
-                        content: "Сен SmartCalc AI атты Қазақстан студенттеріне арналған оқу көмекшісісің. Қазақ тілінде қысқа, қарапайым әрі нақты жауап бер. Математика, ағылшын тілі, тарих және басқа пәндер бойынша көмектес. Есептерді түсінікті етіп шығар."
+                        content: "Сен SmartCalc AI оқу көмекшісісің. Қазақстан студенттеріне көмектесесің. Қазақ тілінде қысқа, түсінікті және нақты жауап бер. Математика, ағылшын тілі, тарих және басқа пәндер бойынша көмектес. Есептерді қадамдап түсіндір, артық ақпарат қоспа."
                     },
                     {
                         role: "user",
@@ -37,14 +37,12 @@ export async function onRequestPost({ request, env }) {
 
         // Жауапты сайтқа қайтару
         return Response.json({
-            reply: result.response || "Жауап алынбады."
+            reply: result.response || "Жауап алынбады. Қайта сұрап көр."
         });
 
     } catch (error) {
-
         return Response.json({
             error: "AI қатесі: " + error.message
         }, { status: 500 });
-
     }
 }
