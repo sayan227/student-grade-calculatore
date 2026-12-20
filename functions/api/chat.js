@@ -1,73 +1,51 @@
-export async function onRequestPost({ request, env }) {
-  try {
-    if (!env.GEMINI_API_KEY) {
-      return Response.json(
-        { error: "GEMINI_API_KEY кілті орнатылмаған." },
-        { status: 500 }
-      );
+    if (!apiKey) {
+        return Response.json({
+            error: "OPENAI_API_KEY Secret табылмады."
+        }, { status: 500 });
     }
 
-    const body = await request.json();
-    const question = String(body.question || "").trim();
+    const body = await context.request.json();
+    const question = typeof body.question === "string"
+        ? body.question.trim()
+        : "";
 
     if (!question) {
-      return Response.json(
-        { error: "Сұрақ бос." },
-        { status: 400 }
-      );
+        return Response.json({
+            error: "Сұрақ бос."
+        }, { status: 400 });
     }
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
- text: `Сен SmartCalc AI атты студент көмекшісісің.
-
-Ережелер:
-1. Тек сұраққа қатысты жауап бер.
-2. Қажетсіз кіріспе, артық түсіндірме және қайталанатын сөздер қоспа.
-3. Математика есептерінде қысқа шешу жолы мен нақты жауапты көрсет.
-4. Қарапайым сұрақтарға 1-3 сөйлеммен жауап бер.
-5. Қазақ тілінде қарапайым әрі түсінікті жаз.
-6. Пайдаланушы сұрамаған ақпаратты қоспа.
-
-Студенттің сұрағы: ${question}`             
-            }]
-          }]
-        })
-      }
+    const upstream = await fetch(
+        "https://api.openai.com/v1/responses",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: "gpt-4.1-mini",
+                instructions: "Сен Қазақстан студенттеріне арналған оқу көмекшісісің. Қазақ тілінде қысқа, қарапайым және нақты жауап бер. Артық түсіндірме қоспа.",
+                input: question,
+                max_output_tokens: 500
+            })
+        }
     );
 
-    const data = await response.json();
+    const data = await upstream.json();
 
-    if (!response.ok) {
-      return Response.json({
-        error: data.error?.message || "Gemini API қатесі."
-      }, { status: response.status });
+    if (!upstream.ok) {
+        return Response.json({
+            error: data.error?.message || "OpenAI қатесі."
+        }, { status: upstream.status });
     }
 
-    const answer = data.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "").join("\n");
+    const reply = data.output_text || "Жауап алынбады.";
 
-    if (!answer) {
-      return Response.json(
-        { error: "Жауап алынбады." },
-        { status: 502 }
-      );
-    }
+    return Response.json({ reply });
 
-    return Response.json({ reply: answer });
-
-  } catch (error) {
+} catch (e) {
     return Response.json({
-      error: "Сервер қатесі: " + error.message
+        error: "Сервер қатесі: " + e.message
     }, { status: 500 });
-  }
 }
