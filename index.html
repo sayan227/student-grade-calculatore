@@ -3,46 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Assistant</title>
+<title>SmartCalc AI</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f3f6fb;
-    color: #202b3c;
+    background: #f3f6fc;
+    color: #1e293b;
 }
 
 header {
-    background: #173b72;
+    background: linear-gradient(135deg, #155eef, #477bff);
     color: white;
-    padding: 22px;
+    padding: 25px 15px;
     text-align: center;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 14px;
 }
 
 nav {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 12px;
     background: white;
+    box-shadow: 0 3px 10px #0000000d;
 }
 
 nav button {
     border: none;
+    background: #edf3ff;
+    color: #155eef;
     padding: 11px 15px;
-    border-radius: 9px;
-    background: #e8eef8;
-    color: #173b72;
-    font-weight: bold;
+    border-radius: 10px;
     cursor: pointer;
+    font-weight: bold;
 }
 
-nav button.active {
-    background: #173b72;
+nav button.active,
+nav button:hover {
+    background: #155eef;
     color: white;
 }
 
@@ -62,65 +76,126 @@ main {
 
 .card {
     background: white;
-    border-radius: 15px;
-    padding: 23px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 15px #0000000c;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px #0000000a;
 }
 
-h2 { color: #173b72; }
+h2 {
+    color: #155eef;
+    margin-bottom: 15px;
+}
+
+h3 {
+    margin-bottom: 10px;
+}
+
+p {
+    line-height: 1.6;
+}
 
 input, textarea {
     width: 100%;
     padding: 13px;
     margin: 8px 0 15px;
-    border: 1px solid #ccd5e2;
-    border-radius: 8px;
+    border: 1px solid #d5ddeb;
+    border-radius: 10px;
     font-size: 16px;
 }
 
-textarea {
-    min-height: 100px;
-    resize: vertical;
+label {
+    font-weight: bold;
 }
 
-.action {
-    background: #1765c1;
-    color: white;
+.main-btn {
+    width: 100%;
+    padding: 14px;
     border: none;
-    padding: 13px 20px;
-    border-radius: 9px;
-    cursor: pointer;
+    border-radius: 10px;
+    background: #155eef;
+    color: white;
     font-size: 16px;
     font-weight: bold;
+    cursor: pointer;
+}
+
+.main-btn:hover {
+    background: #0849c7;
 }
 
 .result {
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 15px;
-    font-weight: bold;
-    line-height: 1.7;
+    display: none;
+    padding: 18px;
+    margin-top: 18px;
+    border-radius: 12px;
+    line-height: 1.8;
 }
 
-.green { background: #d9f7e5; color: #08783d; }
-.red { background: #ffe0e0; color: #b42318; }
-.yellow { background: #fff1c7; color: #8a5a00; }
-.gray { background: #e9edf2; color: #526071; }
+.green {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
 
-.answer {
-    background: #edf4ff;
+.red {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.yellow {
+    display: block;
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+}
+
+.gray {
+    display: block;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.home-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.feature {
+    background: #f5f8ff;
     padding: 15px;
-    border-radius: 10px;
-    margin-top: 15px;
-    white-space: pre-wrap;
-    line-height: 1.6;
+    border-radius: 12px;
+    margin-top: 12px;
 }
 
 footer {
     text-align: center;
-    color: #777;
     padding: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#aiAnswer {
+    white-space: pre-wrap;
+    margin-top: 15px;
+}
+
+@media(max-width: 500px) {
+    header h1 {
+        font-size: 24px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    nav button {
+        font-size: 12px;
+        padding: 10px;
+    }
 }
 </style>
 </head>
@@ -128,239 +203,416 @@ footer {
 <body>
 
 <header>
-    <h1>🎓 Student Assistant</h1>
+    <h1>🎓 SmartCalc AI</h1>
     <p>Студенттерге арналған ақылды көмекші</p>
 </header>
 
 <nav>
-    <button class="active" onclick="showPage('home', this)">Басты бет</button>
-    <button onclick="showPage('calculator', this)">Калькулятор</button>
-    <button onclick="showPage('ai', this)">AI көмекші</button>
-    <button onclick="showPage('guide', this)">Нұсқаулық</button>
-    <button onclick="showPage('about', this)">Жоба туралы</button>
+    <button class="active" onclick="showPage('home', this)">🏠 Басты бет</button>
+    <button onclick="showPage('calculator', this)">🧮 Калькулятор</button>
+    <button onclick="showPage('ai', this)">🤖 AI көмекші</button>
+    <button onclick="showPage('guide', this)">📘 Нұсқаулық</button>
+    <button onclick="showPage('about', this)">ℹ️ Жоба туралы</button>
 </nav>
 
 <main>
 
+<!-- БАСТЫ БЕТ -->
 <section id="home" class="page active">
+
+    <div class="card" style="text-align:center;">
+        <div class="home-icon">🎓</div>
+        <h2>SmartCalc AI жүйесіне қош келдіңіз!</h2>
+        <p>
+            Бұл жүйе студенттердің оқу үлгерімін есептеуге
+            және оқу сұрақтарына жасанды интеллект арқылы
+            жауап алуға көмектеседі.
+        </p>
+    </div>
+
     <div class="card">
-        <h2>Қош келдіңіз!</h2>
-        <p>Student Assistant — студенттердің оқу процесін жеңілдетуге арналған веб-сайт.</p>
-        <p>Бұл сайт арқылы семестрлік бағаны есептеп, AI көмекшіден сұрақтарға жауап алуға болады.</p>
-        <button class="action" onclick="showPage('calculator', document.querySelectorAll('nav button')[1])">
-            Калькуляторды ашу
+        <h2>Жүйенің мүмкіндіктері</h2>
+
+        <div class="feature">
+            <h3>🧮 Баға калькуляторы</h3>
+            <p>АБ1, АБ2 және емтихан бағалары бойынша қорытынды нәтижені есептеу.</p>
+        </div>
+
+        <div class="feature">
+            <h3>🤖 Жасанды интеллект</h3>
+            <p>Оқу сұрақтарына жауап алу және түсіндірме сұрау.</p>
+        </div>
+
+        <div class="feature">
+            <h3>📘 Нұсқаулық</h3>
+            <p>Бағалау жүйесінің жұмыс істеу тәртібімен танысу.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <button class="main-btn" onclick="showPage('calculator')">
+            Калькуляторды ашу →
         </button>
     </div>
+
 </section>
 
+
+<!-- КАЛЬКУЛЯТОР -->
 <section id="calculator" class="page">
+
     <div class="card">
-        <h2>📊 Студент бағасын есептеу</h2>
+        <h2>🧮 Студент бағасын есептеу</h2>
 
-        <label>АБ1 бағасы:</label>
-        <input type="number" id="ab1" min="0" max="100" placeholder="0–100">
+        <p>Бағаларыңызды 0 мен 100 аралығында енгізіңіз.</p>
 
-        <label>АБ2 бағасы:</label>
-        <input type="number" id="ab2" min="0" max="100" placeholder="0–100">
+        <label>Аралық бақылау 1 (АБ1)</label>
+        <input type="number" id="ab1" min="0" max="100" placeholder="Мысалы: 75">
 
-        <label>Емтихан бағасы:</label>
-        <input type="number" id="exam" min="0" max="100" placeholder="0–100">
+        <label>Аралық бақылау 2 (АБ2)</label>
+        <input type="number" id="ab2" min="0" max="100" placeholder="Мысалы: 80">
 
-        <button class="action" onclick="calculate()">Есептеу</button>
-        <button class="action" onclick="calculateNeeded()">Қажетті емтихан балын есептеу</button>
+        <label>Емтихан бағасы</label>
+        <input type="number" id="exam" min="0" max="100" placeholder="Мысалы: 85">
 
-        <div id="calcResult" class="result gray">
-            Нәтиже әлі есептелген жоқ.
-        </div>
+        <button class="main-btn" onclick="calculate()">
+            Нәтижені есептеу
+        </button>
+
+        <div id="result" class="result"></div>
     </div>
+
+    <div class="card">
+        <h2>📊 Емтиханға қажетті балл</h2>
+
+        <p>АБ1 және АБ2 бағаларын енгізіңіз.</p>
+
+        <label>АБ1</label>
+        <input type="number" id="needAB1" min="0" max="100">
+
+        <label>АБ2</label>
+        <input type="number" id="needAB2" min="0" max="100">
+
+        <button class="main-btn" onclick="calculateNeeded()">
+            Қажетті балды есептеу
+        </button>
+
+        <div id="neededResult" class="result"></div>
+    </div>
+
 </section>
 
+
+<!-- AI КӨМЕКШІ -->
 <section id="ai" class="page">
+
     <div class="card">
-        <h2>🤖 AI көмекші</h2>
-        <p>Сабақ, математика, оқу немесе басқа сұрақтарыңызды қойыңыз.</p>
+        <h2>🤖 SmartCalc AI көмекшісі</h2>
 
-        <textarea id="question" placeholder="Сұрағыңызды жазыңыз..."></textarea>
+        <p>
+            Оқу, математика, ағылшын тілі және басқа
+            сабақтар бойынша сұрақтарыңызды қойыңыз.
+        </p>
 
-        <button class="action" onclick="askAI()">Сұрақ жіберу</button>
+        <textarea id="question" rows="5"
+        placeholder="Сұрағыңызды осында жазыңыз..."></textarea>
 
-        <div id="aiAnswer" class="answer">
-            AI жауабы осында көрсетіледі.
-        </div>
+        <button class="main-btn" onclick="askAI()" id="askButton">
+            Сұрақ қою
+        </button>
+
+        <div id="aiAnswer" class="result"></div>
     </div>
+
 </section>
 
+
+<!-- НҰСҚАУЛЫҚ -->
 <section id="guide" class="page">
-    <div class="card">
-        <h2>📖 Нұсқаулық</h2>
-        <h3>Бағаны қалай есептеу керек?</h3>
-        <p>1. Калькулятор бөліміне өтіңіз.</p>
-        <p>2. АБ1, АБ2 және емтихан бағаларын енгізіңіз.</p>
-        <p>3. «Есептеу» батырмасын басыңыз.</p>
-        <p>4. Нәтижеден рейтингіңіз бен қорытынды бағаңызды көресіз.</p>
 
-        <h3>AI көмекшіні қалай қолдануға болады?</h3>
-        <p>1. AI көмекші бөліміне өтіңіз.</p>
-        <p>2. Сұрағыңызды жазыңыз.</p>
-        <p>3. «Сұрақ жіберу» батырмасын басыңыз.</p>
+    <div class="card">
+        <h2>📘 Пайдалану нұсқаулығы</h2>
+
+        <h3>1. Баға енгізу</h3>
+        <p>Калькулятор бөліміне кіріп, АБ1, АБ2 және емтихан бағаларын енгізіңіз.</p>
+
+        <br>
+
+        <h3>2. Нәтижені есептеу</h3>
+        <p>«Нәтижені есептеу» батырмасын басыңыз. Жүйе қорытынды балды автоматты түрде шығарады.</p>
+
+        <br>
+
+        <h3>3. Нәтижені түсіну</h3>
+        <p>Жасыл түс – пәннен өтті.</p>
+        <p>Қызыл түс – пәннен өтпеді.</p>
+        <p>Сары түс – емтиханға жіберілмеді немесе ескерту бар.</p>
+
+        <br>
+
+        <h3>4. AI көмекшісі</h3>
+        <p>AI көмекші бөліміне кіріп, сұрағыңызды жазып, жауап ала аласыз.</p>
     </div>
+
+    <div class="card">
+        <h2>📐 Есептеу формуласы</h2>
+
+        <p><b>Рейтинг:</b></p>
+        <p>(АБ1 + АБ2) / 2</p>
+
+        <br>
+
+        <p><b>Қорытынды баға:</b></p>
+        <p>Рейтинг × 0.6 + Емтихан × 0.4</p>
+
+        <br>
+
+        <p>Емтиханға жіберілу үшін рейтинг кемінде 50 болуы керек.</p>
+        <p>Пәннен өту үшін емтихан бағасы және қорытынды балл кемінде 50 болуы қажет.</p>
+    </div>
+
 </section>
 
+
+<!-- ЖОБА ТУРАЛЫ -->
 <section id="about" class="page">
+
     <div class="card">
         <h2>ℹ️ Жоба туралы</h2>
-        <p><b>Жоба атауы:</b> Student Assistant</p>
-        <p><b>Мақсаты:</b> Студенттердің оқу процесін жеңілдету.</p>
-        <p><b>Мүмкіндіктері:</b></p>
-        <ul>
-            <li>Семестрлік бағаны есептеу;</li>
-            <li>Емтиханға қажетті балды анықтау;</li>
-            <li>AI көмекшіден жауап алу;</li>
-            <li>Оқу нұсқаулығын пайдалану.</li>
-        </ul>
+
+        <p><b>Жоба атауы:</b> SmartCalc AI</p>
+
+        <p><b>Жобаның мақсаты:</b></p>
+
+        <p>
+            Студенттердің оқу үлгерімін есептеуді жеңілдету,
+            қажетті балды анықтау және жасанды интеллект
+            көмегімен оқу процесін қолдау.
+        </p>
+
+        <br>
+
+        <p><b>Қолданылған технологиялар:</b></p>
+
+        <div class="feature">HTML – сайт құрылымы</div>
+        <div class="feature">CSS – сайт дизайны</div>
+        <div class="feature">JavaScript – есептеу жүйесі</div>
+        <div class="feature">OpenAI API – жасанды интеллект</div>
+        <div class="feature">Cloudflare Pages – сайтты орналастыру</div>
     </div>
+
 </section>
 
 </main>
 
 <footer>
-    Student Assistant © 2026
+    © 2026 SmartCalc AI | Студенттерге арналған ақылды жүйе
 </footer>
 
+
 <script>
+
+// БӨЛІМДЕРДІ АУЫСТЫРУ
+
 function showPage(pageId, button) {
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.remove('active');
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
     });
 
-    document.getElementById(pageId).classList.add('active');
+    document.getElementById(pageId).classList.add("active");
 
-    document.querySelectorAll('nav button').forEach(btn => {
-        btn.classList.remove('active');
+    document.querySelectorAll("nav button").forEach(btn => {
+        btn.classList.remove("active");
     });
 
-    if (button) button.classList.add('active');
+    if (button) {
+        button.classList.add("active");
+    } else {
+        document.querySelectorAll("nav button").forEach(btn => {
+            if (btn.getAttribute("onclick").includes(pageId)) {
+                btn.classList.add("active");
+            }
+        });
+    }
+
+    window.scrollTo(0, 0);
 }
 
-function calculate() {
-    const ab1 = Number(document.getElementById('ab1').value);
-    const ab2 = Number(document.getElementById('ab2').value);
-    const exam = Number(document.getElementById('exam').value);
-    const result = document.getElementById('calcResult');
 
-    if (
-        document.getElementById('ab1').value === '' ||
-        document.getElementById('ab2').value === '' ||
-        document.getElementById('exam').value === ''
-    ) {
-        result.className = 'result yellow';
-        result.innerHTML = '⚠️ Барлық бағаларды енгізіңіз.';
+// БАҒАНЫ ЕСЕПТЕУ
+
+function calculate() {
+
+    const ab1 = Number(document.getElementById("ab1").value);
+    const ab2 = Number(document.getElementById("ab2").value);
+    const exam = Number(document.getElementById("exam").value);
+
+    const result = document.getElementById("result");
+
+    const inputs = [
+        document.getElementById("ab1").value,
+        document.getElementById("ab2").value,
+        document.getElementById("exam").value
+    ];
+
+    if (inputs.some(value => value.trim() === "")) {
+        result.className = "result yellow";
+        result.innerHTML = "⚠️ Барлық бағаларды енгізіңіз.";
         return;
     }
 
-    if ([ab1, ab2, exam].some(x => x < 0 || x > 100)) {
-        result.className = 'result yellow';
-        result.innerHTML = '⚠️ Бағалар 0 мен 100 аралығында болуы керек.';
+    if ([ab1, ab2, exam].some(value =>
+        !Number.isFinite(value) || value < 0 || value > 100
+    )) {
+        result.className = "result yellow";
+        result.innerHTML = "⚠️ Бағалар 0 мен 100 аралығында болуы керек.";
         return;
     }
 
     const rating = (ab1 + ab2) / 2;
     const finalGrade = rating * 0.6 + exam * 0.4;
 
-    let admission = rating >= 50
-        ? '✅ Емтиханға жіберілді'
-        : '❌ Емтиханға жіберілмеді';
+    let status = "";
+    let color = "";
 
-    let status = finalGrade >= 50
-        ? '✅ Пәннен өтті!'
-        : '❌ Пәннен өтпеді.';
+    if (rating < 50) {
+        status = "❌ Емтиханға жіберілмеді";
+        color = "yellow";
+    } else if (exam < 50) {
+        status = "❌ Пәннен өтпеді";
+        color = "red";
+    } else if (finalGrade >= 50) {
+        status = "✅ Пәннен өтті!";
+        color = "green";
+    } else {
+        status = "❌ Пәннен өтпеді";
+        color = "red";
+    }
 
-    result.className = finalGrade >= 50 ? 'result green' : 'result red';
-
-    if (rating < 50) result.className = 'result red';
+    result.className = "result " + color;
 
     result.innerHTML = `
-        Рейтинг: ${rating.toFixed(2)}<br>
-        ${admission}<br>
-        Қорытынды баға: ${finalGrade.toFixed(2)}<br>
-        ${status}
+        <h3>${status}</h3>
+        <b>Рейтинг:</b> ${rating.toFixed(2)}<br>
+        <b>Емтихан:</b> ${exam.toFixed(2)}<br>
+        <b>Қорытынды баға:</b> ${finalGrade.toFixed(2)}<br>
     `;
 }
 
-function calculateNeeded() {
-    const ab1 = Number(document.getElementById('ab1').value);
-    const ab2 = Number(document.getElementById('ab2').value);
-    const result = document.getElementById('calcResult');
 
-    if (
-        document.getElementById('ab1').value === '' ||
-        document.getElementById('ab2').value === ''
-    ) {
-        result.className = 'result yellow';
-        result.innerHTML = '⚠️ Алдымен АБ1 және АБ2 бағаларын енгізіңіз.';
+// ҚАЖЕТТІ ЕМТИХАН БАЛЫН ЕСЕПТЕУ
+
+function calculateNeeded() {
+
+    const ab1Input = document.getElementById("needAB1").value;
+    const ab2Input = document.getElementById("needAB2").value;
+
+    const result = document.getElementById("neededResult");
+
+    if (ab1Input.trim() === "" || ab2Input.trim() === "") {
+        result.className = "result yellow";
+        result.innerHTML = "⚠️ АБ1 және АБ2 бағаларын енгізіңіз.";
         return;
     }
 
-    if ([ab1, ab2].some(x => x < 0 || x > 100)) {
-        result.className = 'result yellow';
-        result.innerHTML = '⚠️ Бағалар 0 мен 100 аралығында болуы керек.';
+    const ab1 = Number(ab1Input);
+    const ab2 = Number(ab2Input);
+
+    if ([ab1, ab2].some(value =>
+        !Number.isFinite(value) || value < 0 || value > 100
+    )) {
+        result.className = "result yellow";
+        result.innerHTML = "⚠️ Бағалар 0 мен 100 аралығында болуы керек.";
         return;
     }
 
     const rating = (ab1 + ab2) / 2;
 
     if (rating < 50) {
-        result.className = 'result red';
-        result.innerHTML = '❌ Рейтинг 50-ден төмен. Емтиханға жіберілмеуіңіз мүмкін.';
+        result.className = "result red";
+        result.innerHTML = `
+            ❌ Емтиханға жіберілмейсіз.<br>
+            Сіздің рейтингіңіз: ${rating.toFixed(2)}.
+        `;
         return;
     }
 
-    const needed = (50 - rating * 0.6) / 0.4;
+    const needed = Math.max(50, (50 - rating * 0.6) / 0.4);
 
-    if (needed <= 0) {
-        result.className = 'result green';
-        result.innerHTML = '✅ Қорытынды 50 балға жету үшін емтиханнан қосымша балл қажет емес.';
-    } else if (needed > 100) {
-        result.className = 'result red';
-        result.innerHTML = '❌ Емтиханнан 100 алсаңыз да, 50 балға жетпейді.';
-    } else {
-        result.className = 'result yellow';
-        result.innerHTML = `⚠️ Пәннен өту үшін емтиханнан кемінде ${needed.toFixed(2)} балл алу қажет.`;
+    if (needed > 100) {
+        result.className = "result red";
+        result.innerHTML = "❌ Қорытынды 50 балға жету үшін емтиханнан 100-ден жоғары балл қажет.";
+        return;
     }
+
+    result.className = "result green";
+
+    result.innerHTML = `
+        <h3>✅ Емтиханға жіберілесіз!</h3>
+        Рейтинг: ${rating.toFixed(2)}<br>
+        <b>Емтиханнан кемінде ${Math.ceil(needed)} балл алу қажет.</b>
+    `;
 }
 
+
+// ЖАСАНДЫ ИНТЕЛЛЕКТ
+
 async function askAI() {
-    const question = document.getElementById('question').value.trim();
-    const answer = document.getElementById('aiAnswer');
+
+    const question = document.getElementById("question").value.trim();
+
+    const answer = document.getElementById("aiAnswer");
+    const button = document.getElementById("askButton");
 
     if (!question) {
-        answer.textContent = 'Сұрағыңызды жазыңыз.';
+        answer.className = "result yellow";
+        answer.innerHTML = "⚠️ Алдымен сұрақ жазыңыз.";
         return;
     }
 
-    answer.textContent = '⏳ AI жауап дайындап жатыр...';
+    button.disabled = true;
+    button.innerText = "Жауап дайындалып жатыр...";
+
+    answer.className = "result gray";
+    answer.innerText = "🤖 AI жауап дайындауда...";
 
     try {
-        const response = await fetch('/api/chat', {
-            method: 'POST',
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+
             headers: {
-                'Content-Type': 'application/json'
+                "Content-Type": "application/json"
             },
-            body: JSON.stringify({ question })
+
+            body: JSON.stringify({
+                question: question
+            })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || 'Сервер қатесі');
+            throw new Error(data.error || "AI серверінде қате пайда болды.");
         }
 
-        answer.textContent = data.reply || 'Жауап алынбады.';
+        answer.className = "result green";
+        answer.innerText = "🤖 AI жауабы:\n\n" + (data.reply || "Жауап алынбады.");
 
     } catch (error) {
-        answer.textContent = 'Қате: ' + error.message;
+
+        answer.className = "result red";
+        answer.innerText = "❌ Қате: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Сұрақ қою";
+
     }
 }
+
 </script>
 
 </body>
