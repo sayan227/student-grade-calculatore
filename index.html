@@ -124,6 +124,11 @@ label {
     background: #0849c7;
 }
 
+.main-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .result {
     display: none;
     padding: 18px;
@@ -180,7 +185,10 @@ footer {
 
 #aiAnswer {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     margin-top: 15px;
+    line-height: 1.7;
+    font-size: 15px;
 }
 
 @media(max-width: 500px) {
@@ -397,7 +405,7 @@ footer {
         <div class="feature">HTML – сайт құрылымы</div>
         <div class="feature">CSS – сайт дизайны</div>
         <div class="feature">JavaScript – есептеу жүйесі</div>
-        <div class="feature">OpenAI API – жасанды интеллект</div>
+        <div class="feature">Cloudflare Workers AI – жасанды интеллект</div>
         <div class="feature">Cloudflare Pages – сайтты орналастыру</div>
     </div>
 
@@ -444,21 +452,23 @@ function showPage(pageId, button) {
 
 function calculate() {
 
-    const ab1 = Number(document.getElementById("ab1").value);
-    const ab2 = Number(document.getElementById("ab2").value);
-    const exam = Number(document.getElementById("exam").value);
+    const ab1Input = document.getElementById("ab1").value;
+    const ab2Input = document.getElementById("ab2").value;
+    const examInput = document.getElementById("exam").value;
+
+    const ab1 = Number(ab1Input);
+    const ab2 = Number(ab2Input);
+    const exam = Number(examInput);
 
     const result = document.getElementById("result");
 
-    const inputs = [
-        document.getElementById("ab1").value,
-        document.getElementById("ab2").value,
-        document.getElementById("exam").value
-    ];
-
-    if (inputs.some(value => value.trim() === "")) {
+    if (
+        ab1Input.trim() === "" ||
+        ab2Input.trim() === "" ||
+        examInput.trim() === ""
+    ) {
         result.className = "result yellow";
-        result.innerHTML = "⚠️ Барлық бағаларды енгізіңіз.";
+        result.innerText = "Барлық бағаларды енгізіңіз.";
         return;
     }
 
@@ -466,7 +476,7 @@ function calculate() {
         !Number.isFinite(value) || value < 0 || value > 100
     )) {
         result.className = "result yellow";
-        result.innerHTML = "⚠️ Бағалар 0 мен 100 аралығында болуы керек.";
+        result.innerText = "Бағалар 0 мен 100 аралығында болуы керек.";
         return;
     }
 
@@ -477,16 +487,16 @@ function calculate() {
     let color = "";
 
     if (rating < 50) {
-        status = "❌ Емтиханға жіберілмеді";
+        status = "Емтиханға жіберілмеді";
         color = "yellow";
     } else if (exam < 50) {
-        status = "❌ Пәннен өтпеді";
+        status = "Пәннен өтпеді";
         color = "red";
     } else if (finalGrade >= 50) {
-        status = "✅ Пәннен өтті!";
+        status = "Пәннен өтті!";
         color = "green";
     } else {
-        status = "❌ Пәннен өтпеді";
+        status = "Пәннен өтпеді";
         color = "red";
     }
 
@@ -512,7 +522,7 @@ function calculateNeeded() {
 
     if (ab1Input.trim() === "" || ab2Input.trim() === "") {
         result.className = "result yellow";
-        result.innerHTML = "⚠️ АБ1 және АБ2 бағаларын енгізіңіз.";
+        result.innerText = "АБ1 және АБ2 бағаларын енгізіңіз.";
         return;
     }
 
@@ -523,7 +533,7 @@ function calculateNeeded() {
         !Number.isFinite(value) || value < 0 || value > 100
     )) {
         result.className = "result yellow";
-        result.innerHTML = "⚠️ Бағалар 0 мен 100 аралығында болуы керек.";
+        result.innerText = "Бағалар 0 мен 100 аралығында болуы керек.";
         return;
     }
 
@@ -531,10 +541,9 @@ function calculateNeeded() {
 
     if (rating < 50) {
         result.className = "result red";
-        result.innerHTML = `
-            ❌ Емтиханға жіберілмейсіз.<br>
-            Сіздің рейтингіңіз: ${rating.toFixed(2)}.
-        `;
+        result.innerText =
+            "Емтиханға жіберілмейсіз. Рейтинг: " +
+            rating.toFixed(2);
         return;
     }
 
@@ -542,17 +551,36 @@ function calculateNeeded() {
 
     if (needed > 100) {
         result.className = "result red";
-        result.innerHTML = "❌ Қорытынды 50 балға жету үшін емтиханнан 100-ден жоғары балл қажет.";
+        result.innerText =
+            "Қорытынды 50 балға жету үшін емтиханнан 100-ден жоғары балл қажет.";
         return;
     }
 
     result.className = "result green";
 
     result.innerHTML = `
-        <h3>✅ Емтиханға жіберілесіз!</h3>
+        <h3>Емтиханға жіберілесіз!</h3>
         Рейтинг: ${rating.toFixed(2)}<br>
         <b>Емтиханнан кемінде ${Math.ceil(needed)} балл алу қажет.</b>
     `;
+}
+
+
+// AI ЖАУАБЫН ТАЗАЛАУ
+
+function cleanAIText(text) {
+
+    return String(text)
+        .replace(/```[\s\S]*?```/g, "")
+        .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+        .replace(/\$([^$]+)\$/g, "$1")
+        .replace(/^#{1,6}\s*/gm, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
 }
 
 
@@ -567,7 +595,7 @@ async function askAI() {
 
     if (!question) {
         answer.className = "result yellow";
-        answer.innerHTML = "⚠️ Алдымен сұрақ жазыңыз.";
+        answer.innerText = "Алдымен сұрақ жазыңыз.";
         return;
     }
 
@@ -575,7 +603,7 @@ async function askAI() {
     button.innerText = "Жауап дайындалып жатыр...";
 
     answer.className = "result gray";
-    answer.innerText = "🤖 AI жауап дайындауда...";
+    answer.innerText = "AI жауап дайындауда...";
 
     try {
 
@@ -594,16 +622,20 @@ async function askAI() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "AI серверінде қате пайда болды.");
+            throw new Error(
+                data.error || "AI серверінде қате пайда болды."
+            );
         }
 
+        const cleanReply = cleanAIText(data.reply || "");
+
         answer.className = "result green";
-        answer.innerText = "🤖 AI жауабы:\n\n" + (data.reply || "Жауап алынбады.");
+        answer.innerText = cleanReply || "Жауап алынбады.";
 
     } catch (error) {
 
         answer.className = "result red";
-        answer.innerText = "❌ Қате: " + error.message;
+        answer.innerText = "Қате: " + error.message;
 
     } finally {
 
