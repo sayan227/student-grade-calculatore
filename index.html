@@ -225,7 +225,6 @@ footer {
 
 <main>
 
-<!-- БАСТЫ БЕТ -->
 <section id="home" class="page active">
 
     <div class="card" style="text-align:center;">
@@ -244,6 +243,11 @@ footer {
         <div class="feature">
             <h3>🧮 Баға калькуляторы</h3>
             <p>АБ1, АБ2 және емтихан бағалары бойынша қорытынды нәтижені есептеу.</p>
+        </div>
+
+        <div class="feature">
+            <h3>📊 Қажетті балды есептеу</h3>
+            <p>Қалаған қорытынды бағаға жету үшін емтиханнан қанша балл алу керектігін анықтау.</p>
         </div>
 
         <div class="feature">
@@ -266,7 +270,6 @@ footer {
 </section>
 
 
-<!-- КАЛЬКУЛЯТОР -->
 <section id="calculator" class="page">
 
     <div class="card">
@@ -291,15 +294,21 @@ footer {
     </div>
 
     <div class="card">
-        <h2>📊 Емтиханға қажетті балл</h2>
+        <h2>📊 Қалаған бағаға жету үшін қажетті балл</h2>
 
-        <p>АБ1 және АБ2 бағаларын енгізіңіз.</p>
+        <p>
+            АБ1, АБ2 бағаларын және алғыңыз келетін
+            қорытынды бағаны енгізіңіз.
+        </p>
 
         <label>АБ1</label>
-        <input type="number" id="needAB1" min="0" max="100">
+        <input type="number" id="needAB1" min="0" max="100" placeholder="Мысалы: 70">
 
         <label>АБ2</label>
-        <input type="number" id="needAB2" min="0" max="100">
+        <input type="number" id="needAB2" min="0" max="100" placeholder="Мысалы: 80">
+
+        <label>Қалаған қорытынды баға</label>
+        <input type="number" id="targetGrade" min="50" max="100" placeholder="Мысалы: 70">
 
         <button class="main-btn" onclick="calculateNeeded()">
             Қажетті балды есептеу
@@ -311,7 +320,6 @@ footer {
 </section>
 
 
-<!-- AI КӨМЕКШІ -->
 <section id="ai" class="page">
 
     <div class="card">
@@ -335,7 +343,6 @@ footer {
 </section>
 
 
-<!-- НҰСҚАУЛЫҚ -->
 <section id="guide" class="page">
 
     <div class="card">
@@ -351,14 +358,19 @@ footer {
 
         <br>
 
-        <h3>3. Нәтижені түсіну</h3>
+        <h3>3. Қажетті балды есептеу</h3>
+        <p>АБ1, АБ2 және қалаған қорытынды бағаны енгізіңіз. Жүйе қажетті емтихан балын көрсетеді.</p>
+
+        <br>
+
+        <h3>4. Нәтижені түсіну</h3>
         <p>Жасыл түс – пәннен өтті.</p>
         <p>Қызыл түс – пәннен өтпеді.</p>
         <p>Сары түс – емтиханға жіберілмеді немесе ескерту бар.</p>
 
         <br>
 
-        <h3>4. AI көмекшісі</h3>
+        <h3>5. AI көмекшісі</h3>
         <p>AI көмекші бөліміне кіріп, сұрағыңызды жазып, жауап ала аласыз.</p>
     </div>
 
@@ -375,6 +387,11 @@ footer {
 
         <br>
 
+        <p><b>Қажетті емтихан балы:</b></p>
+        <p>(Қалаған баға − Рейтинг × 0.6) / 0.4</p>
+
+        <br>
+
         <p>Емтиханға жіберілу үшін рейтинг кемінде 50 болуы керек.</p>
         <p>Пәннен өту үшін емтихан бағасы және қорытынды балл кемінде 50 болуы қажет.</p>
     </div>
@@ -382,7 +399,6 @@ footer {
 </section>
 
 
-<!-- ЖОБА ТУРАЛЫ -->
 <section id="about" class="page">
 
     <div class="card">
@@ -419,8 +435,6 @@ footer {
 
 
 <script>
-
-// БӨЛІМДЕРДІ АУЫСТЫРУ
 
 function showPage(pageId, button) {
 
@@ -511,29 +525,37 @@ function calculate() {
 }
 
 
-// ҚАЖЕТТІ ЕМТИХАН БАЛЫН ЕСЕПТЕУ
+// ҚАЛАҒАН ҚОРЫТЫНДЫ БАҒАҒА ЖЕТУ ҮШІН ҚАЖЕТТІ БАЛДЫ ЕСЕПТЕУ
 
 function calculateNeeded() {
 
     const ab1Input = document.getElementById("needAB1").value;
     const ab2Input = document.getElementById("needAB2").value;
+    const targetInput = document.getElementById("targetGrade").value;
 
     const result = document.getElementById("neededResult");
 
-    if (ab1Input.trim() === "" || ab2Input.trim() === "") {
+    if (
+        ab1Input.trim() === "" ||
+        ab2Input.trim() === "" ||
+        targetInput.trim() === ""
+    ) {
         result.className = "result yellow";
-        result.innerText = "АБ1 және АБ2 бағаларын енгізіңіз.";
+        result.innerText = "Барлық мәліметтерді енгізіңіз.";
         return;
     }
 
     const ab1 = Number(ab1Input);
     const ab2 = Number(ab2Input);
+    const target = Number(targetInput);
 
     if ([ab1, ab2].some(value =>
         !Number.isFinite(value) || value < 0 || value > 100
-    )) {
+    ) || !Number.isFinite(target) || target < 50 || target > 100) {
+
         result.className = "result yellow";
-        result.innerText = "Бағалар 0 мен 100 аралығында болуы керек.";
+        result.innerText =
+            "АБ1 және АБ2 0–100 аралығында, ал қалаған баға 50–100 аралығында болуы керек.";
         return;
     }
 
@@ -542,26 +564,32 @@ function calculateNeeded() {
     if (rating < 50) {
         result.className = "result red";
         result.innerText =
-            "Емтиханға жіберілмейсіз. Рейтинг: " +
-            rating.toFixed(2);
+            "Рейтинг 50-ден төмен. Сіз емтиханға жіберілмейсіз.";
         return;
     }
 
-    const needed = Math.max(50, (50 - rating * 0.6) / 0.4);
+    const requiredExam = (target - rating * 0.6) / 0.4;
 
-    if (needed > 100) {
+    if (requiredExam > 100) {
         result.className = "result red";
-        result.innerText =
-            "Қорытынды 50 балға жету үшін емтиханнан 100-ден жоғары балл қажет.";
+        result.innerHTML = `
+            <h3>Қажетті балға жету мүмкін емес</h3>
+            Рейтинг: ${rating.toFixed(2)}<br>
+            Қалаған қорытынды баға: ${target}<br>
+            Бұл бағаға жету үшін емтиханнан 100-ден жоғары балл қажет.
+        `;
         return;
     }
+
+    const needed = Math.max(50, Math.ceil(requiredExam));
 
     result.className = "result green";
 
     result.innerHTML = `
-        <h3>Емтиханға жіберілесіз!</h3>
+        <h3>Қажетті емтихан балы есептелді!</h3>
         Рейтинг: ${rating.toFixed(2)}<br>
-        <b>Емтиханнан кемінде ${Math.ceil(needed)} балл алу қажет.</b>
+        Қалаған қорытынды баға: ${target}<br>
+        <b>Емтиханнан кемінде ${needed} балл алу қажет.</b>
     `;
 }
 
